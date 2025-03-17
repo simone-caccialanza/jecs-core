@@ -1,0 +1,108 @@
+package jECScore.utils;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.*;
+import java.util.jar.JarEntry;
+import java.util.jar.JarInputStream;
+import java.util.stream.Collectors;
+
+public class PathUtils {
+
+    private static List<String> FILTERED_CLASS_PATH_ENTRIES = Arrays.stream(System.getProperty("java.class.path")
+                    .split(System.getProperty("path.separator")))
+            .filter(p -> p.contains("town-simulator"))
+            .toList();
+
+    private static final String PROJECT_PACKAGE = "src/main/java";
+
+    private PathUtils() {
+    }
+
+    public static Set<String> getAllDirectoriesInProject() {
+        return getAllDirectoriesInPackage(PROJECT_PACKAGE);
+    }
+
+    public static Set<String> getAllDirectoriesInPackage(String packagePath) {
+        Path cwd = Paths.get(System.getProperty("user.dir"));
+        Path packageRoot = cwd.resolve(packagePath);
+
+        if (!Files.exists(packageRoot) || !Files.isDirectory(packageRoot)) {
+            return Set.of();
+        }
+
+        try {
+            return Files.walk(packageRoot)
+                    .filter(Files::isDirectory)
+                    .map(packageRoot::relativize)
+                    .map(Path::toString)
+                    .filter(path -> !path.isEmpty())
+                    .map(path -> path.replace(File.separator, "."))
+                    .collect(Collectors.toSet());
+        } catch (IOException e) {
+            e.printStackTrace();
+            return Set.of();
+        }
+    }
+
+    /**
+     * This is a magic function from stackoverflow that takes all files with .class extension in a package and returns a
+     * list of those classes
+     */
+    static List<Class<?>> getClassesInPackage(String packageName) {
+        String path = packageName.replace(".", File.separator);
+        List<Class<?>> classes = new ArrayList<>();
+
+        String name;
+        for (String classpathEntry : FILTERED_CLASS_PATH_ENTRIES) {
+            if (classpathEntry.endsWith(".jar")) {
+                File jar = new File(classpathEntry);
+                try {
+                    JarInputStream is = new JarInputStream(new FileInputStream(jar));
+                    JarEntry entry;
+                    while ((entry = is.getNextJarEntry()) != null) {
+                        name = entry.getName();
+                        if (name.endsWith(".class")) {
+                            if (name.contains(path) && name.endsWith(".class")) {
+                                String classPath = name.substring(0, entry.getName().length() - 6);
+                                classPath = classPath.replaceAll("[\\|/]", ".");
+                                classes.add(Class.forName(classPath));
+                            }
+                        }
+                    }
+                } catch (Exception ex) {
+                    // Silence is gold
+                }
+            } else {
+                try {
+                    File base = new File(classpathEntry + File.separatorChar + path);
+                    for (File file : base.listFiles()) {
+                        name = file.getName();
+                        if (name.endsWith(".class")) {
+                            name = name.substring(0, name.length() - 6);
+                            classes.add(Class.forName(packageName + "." + name));
+                        }
+                    }
+                } catch (Exception ex) {
+                    // Silence is gold
+                }
+            }
+        }
+
+        return classes;
+    }
+
+    /**
+     * Inefficient way to call the magic method above
+     *
+     * @param packagesName list of all packages to scan
+     * @return list of all classes in all packages
+     */
+    static Collection<Class<?>> getClassesInPackages(Collection<String> packagesName) {
+        return packagesName.stream().map(PathUtils::getClassesInPackage).flatMap(List::stream).toList();
+    }
+}
