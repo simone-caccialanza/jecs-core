@@ -1,9 +1,10 @@
 plugins {
     id 'java'
+    id 'maven-publish'
 }
 
 group = 'org.jECS'
-version = '0.1.0-SNAPSHOT'
+version = '0.0.1-SNAPSHOT'
 
 repositories {
     mavenCentral()
@@ -16,4 +17,20 @@ dependencies {
 
 test {
     useJUnitPlatform()
+}
+
+publishing{
+    publications {
+        jECScore(MavenPublication) {
+            from components.java
+        }
+    }
+
+    repositories {
+//        maven {
+//            name = 'myRepo'
+//            url = layout.buildDirectory.dir("repo")
+//        }
+        mavenLocal()
+    }
 }
