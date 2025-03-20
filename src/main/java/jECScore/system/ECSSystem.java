@@ -1,5 +1,6 @@
 package jECScore.system;
 
+import java.lang.reflect.Constructor;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -18,15 +19,18 @@ public abstract class ECSSystem<T extends ECSSystem<T>> implements SystemEngine 
 
     @SuppressWarnings("unchecked")
     protected static <T extends ECSSystem<T>> T getInstanceOf(Class<T> clazz) {
-        return (T) INSTANCES.computeIfAbsent(clazz, key -> {
-            try {
-                T newInstance = (T) key.getDeclaredConstructor().newInstance();
-                registerSystem(newInstance);
-                return newInstance;
-            } catch (Exception e) {
-                throw new RuntimeException("Cannot create instance", e);
-            }
-        });
+        if (INSTANCES.containsKey(clazz)) return (T) INSTANCES.get(clazz);
+
+        try {
+            Constructor<T> constructor = clazz.getDeclaredConstructor();
+            constructor.setAccessible(true);
+            T newInstance = constructor.newInstance();
+//                constructor.setAccessible(false);
+            registerSystem(newInstance);
+            return newInstance;
+        } catch (Exception e) {
+            throw new RuntimeException("Cannot create instance", e);
+        }
     }
 
     private static <T extends ECSSystem<T>> void registerSystem(T system) {
