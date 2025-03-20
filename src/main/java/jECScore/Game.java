@@ -4,12 +4,12 @@ public class Game {
     private final GameLoader gameloader;
     private final GameLoop gameloop;
 
-    Game(GameLoader gameloader, GameLoop gameloop) {
+    public Game(GameLoader gameloader, GameLoop gameloop) {
         this.gameloader = gameloader;
         this.gameloop = gameloop;
     }
 
-    void start() {
+    public void start() {
         gameloader.run();
         gameloop.start();
     }

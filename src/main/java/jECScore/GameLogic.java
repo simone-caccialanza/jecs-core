@@ -24,7 +24,7 @@ public abstract class GameLogic {
         this.runnableLogic = runnableLogic;
     }
 
-    void update() {
+    public void update() {
         assert runnableLogic != null;
         runnableLogic.run();
     }
