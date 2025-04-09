@@ -22,7 +22,7 @@ public class EntityManager {
         return entityId;
     }
 
-    public <T extends ComponentBase> void addComponent(int entityId, T component) {
+    public static <T extends ComponentBase> void addComponent(int entityId, T component) {
         Archetype oldArchetype = entityToArchetype.get(entityId);
         if (oldArchetype == null) throw new IllegalArgumentException("Entity not found");
 
@@ -38,12 +38,12 @@ public class EntityManager {
         entityToArchetype.put(entityId, newArchetype);
     }
 
-    public <T extends ComponentBase> T getComponent(int entityId, Class<T> type) {
+    public static <T extends ComponentBase> T getComponent(int entityId, Class<T> type) {
         Archetype archetype = entityToArchetype.get(entityId);
         return archetype != null ? archetype.getComponent(entityId, type) : null;
     }
 
-    public <T extends ComponentBase> void removeComponent(int entityId, Class<T> componentClass) {
+    public static <T extends ComponentBase> void removeComponent(int entityId, Class<T> componentClass) {
         Archetype oldArchetype = entityToArchetype.get(entityId);
         if (oldArchetype == null) return;
 
@@ -55,12 +55,12 @@ public class EntityManager {
         entityToArchetype.put(entityId, newArchetype);
     }
 
-    public boolean hasComponent(int entityId, Class<?> componentClass) {
+    public static boolean hasComponent(int entityId, Class<?> componentClass) {
         Archetype archetype = entityToArchetype.get(entityId);
         return archetype != null && archetype.getComponentTypes().contains(componentClass);
     }
 
-    public Set<Integer> getEntitiesWith(Class<? extends ComponentBase>... requiredComponents) {
+    public static Set<Integer> getEntitiesWith(Class<? extends ComponentBase>... requiredComponents) {
         return entityToArchetype.entrySet().stream()
                 .filter(entry -> {
                     Set<Class<? extends ComponentBase>> types = entry.getValue().getComponentTypes();
@@ -73,7 +73,7 @@ public class EntityManager {
                 .collect(Collectors.toSet());
     }
 
-    public Archetype getEntityArchetype(int entityId) {
+    public static Archetype getEntityArchetype(int entityId) {
         return entityToArchetype.get(entityId);
     }
 
