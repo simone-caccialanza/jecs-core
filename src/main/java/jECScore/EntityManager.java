@@ -4,21 +4,16 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class EntityManager {
-    private int nextEntityId = 0;
+    private static int nextEntityId = 0;
 
-    private final Map<Integer, Archetype> entityToArchetype = new HashMap<>();
-    private final ArchetypeManager archetypeManager;
+    private static final Map<Integer, Archetype> entityToArchetype = new HashMap<>();
 
-    public EntityManager (ArchetypeManager archetypeManager) {
-        this.archetypeManager = archetypeManager;
-    }
-
-    public int createEntity(ComponentBase... initialComponents) {
+    public static int createEntity(ComponentBase... initialComponents) {
         Set<Class<? extends ComponentBase>> componentTypes = Arrays.stream(initialComponents)
                 .map(ComponentBase::getClass)
                 .collect(Collectors.toSet());
 
-        Archetype archetype = archetypeManager.getOrCreateArchetype(componentTypes);
+        Archetype archetype = ArchetypeManager.getOrCreateArchetype(componentTypes);
 
         int entityId = nextEntityId++;
         archetype.addEntity(entityId, initialComponents);
@@ -34,7 +29,7 @@ public class EntityManager {
         Set<Class<? extends ComponentBase>> newTypes = new HashSet<>(oldArchetype.getComponentTypes());
         if (!newTypes.add(component.getClass())) return; // Already has component
 
-        Archetype newArchetype = archetypeManager.getOrCreateArchetype(newTypes);
+        Archetype newArchetype = ArchetypeManager.getOrCreateArchetype(newTypes);
 
         // Migrate entity to the new archetype
         oldArchetype.transferTo(entityId, newArchetype);
@@ -55,7 +50,7 @@ public class EntityManager {
         Set<Class<?extends ComponentBase>> newTypes = new HashSet<>(oldArchetype.getComponentTypes());
         if (!newTypes.remove(componentClass)) return; // Doesn't have it
 
-        Archetype newArchetype = archetypeManager.getOrCreateArchetype(newTypes);
+        Archetype newArchetype = ArchetypeManager.getOrCreateArchetype(newTypes);
         oldArchetype.transferTo(entityId, newArchetype);
         entityToArchetype.put(entityId, newArchetype);
     }

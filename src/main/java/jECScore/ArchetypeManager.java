@@ -5,10 +5,10 @@ import java.util.stream.Collectors;
 
 public class ArchetypeManager {
     // Key: Set of component types (normalized), Value: Archetype instance
-    private final Map<Set<Class<? extends ComponentBase>>, Archetype> archetypes = new HashMap<>();
+    private static final Map<Set<Class<? extends ComponentBase>>, Archetype> archetypes = new HashMap<>();
     protected static Map<Class<? extends ComponentBase>, Set<Archetype>> archetypeTable = new HashMap<>();
 
-    public Archetype getOrCreateArchetype(Set<Class<? extends ComponentBase>> componentTypes) {
+    public static Archetype getOrCreateArchetype(Set<Class<? extends ComponentBase>> componentTypes) {
         Set<Class<? extends ComponentBase>> key = normalize(componentTypes);
 
         // Reuse existing archetype if it exists
@@ -22,13 +22,13 @@ public class ArchetypeManager {
         return newArchetype;
     }
 
-    public Archetype getArchetype(Set<Class<? extends ComponentBase>> componentTypes) {
+    public static Archetype getArchetype(Set<Class<? extends ComponentBase>> componentTypes) {
         Set<Class<? extends ComponentBase>> key = normalize(componentTypes);
         return archetypes.get(key);
     }
 
     // Normalize the set so the key is consistent
-    private Set<Class<? extends ComponentBase>> normalize(Set<Class<? extends ComponentBase>> componentTypes) {
+    private static Set<Class<? extends ComponentBase>> normalize(Set<Class<? extends ComponentBase>> componentTypes) {
         // Return an immutable sorted set for consistent hashing
         return componentTypes.stream()
                 .sorted(Comparator.comparing(Class::getName))
@@ -66,7 +66,7 @@ public class ArchetypeManager {
      *
      * @param archetypeType the new type to add to the archetype table
      */
-    private void updateArchetypeTable(Set<Class<? extends ComponentBase>> archetypeType) {
+    private static void updateArchetypeTable(Set<Class<? extends ComponentBase>> archetypeType) {
         var allCombinations = allCombinationsOf(archetypeType.stream().toList()); // big-O is n^2
         allCombinations.forEach(combination -> { // big-O is n^2
             var archetypeRetrieved = getArchetype(new HashSet<>(combination));
