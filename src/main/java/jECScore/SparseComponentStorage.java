@@ -27,4 +27,8 @@ public class SparseComponentStorage<T extends ComponentBase> {
         set(toIndex, get(fromIndex));
         remove(fromIndex);
     }
+
+    public List<T> getAll() {
+        return components;
+    }
 }

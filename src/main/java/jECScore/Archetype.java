@@ -45,6 +45,11 @@ public class Archetype {
         return component.castToChild(component);
     }
 
+    @SuppressWarnings("unchecked")
+    public <T extends ComponentBase> List<T> getComponentsOfType(Class<T> type) {
+        return (List<T>) getTypedStore(type).getAll();
+    }
+
     public void transferTo(int entityId, Archetype target) {
         int index = entityToIndex.get(entityId);
 
@@ -69,18 +74,18 @@ public class Archetype {
             // Move last entity into removed slot
             entityIds.set(index, lastEntity);
             entityToIndex.put(lastEntity, index);
-            for (SparseComponentStorage<?> store : componentStores.values()) {
+            for (SparseComponentStorage<? extends ComponentBase> store : componentStores.values()) {
                 store.move(lastIndex, index);
             }
         }
 
-        for (SparseComponentStorage<?> store : componentStores.values()) {
+        for (SparseComponentStorage<? extends ComponentBase> store : componentStores.values()) {
             store.remove(lastIndex);
         }
     }
 
     @SuppressWarnings("unchecked")
-    private <T extends ComponentBase> SparseComponentStorage<T> getTypedStore(Class<?> type) {
+    private <T extends ComponentBase> SparseComponentStorage<T> getTypedStore(Class<? extends ComponentBase> type) {
         return (SparseComponentStorage<T>) componentStores.get(type);
     }
 }
