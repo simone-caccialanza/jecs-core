@@ -1,10 +1,6 @@
 package jECScore;
 
 import java.util.*;
-import java.util.stream.Collectors;
-
-import static jECScore.utils.GlobalConstants.MAX_COMPONENTS_OF_EACH_TYPE;
-import static jECScore.utils.GlobalConstants.NUM_OF_COMPONENTS;
 
 public class Archetype {
     private final Set<Class<? extends ComponentBase>> componentTypes;
@@ -17,6 +13,10 @@ public class Archetype {
         for (Class<? extends ComponentBase> type : componentTypes) {
             componentStores.put(type, new SparseComponentStorage<>());
         }
+    }
+
+    public boolean isEmpty() {
+        return entityIds.isEmpty();
     }
 
     public Set<Class<? extends ComponentBase>> getComponentTypes() {
@@ -41,7 +41,9 @@ public class Archetype {
 
     public <T extends ComponentBase> T getComponent(int entityId, Class<T> type) {
         int index = entityToIndex.get(entityId);
-        var component = getTypedStore(type).get(index);
+        var store = getTypedStore(type);
+        if (store == null) return null;
+        var component = store.get(index);
         return component.castToChild(component);
     }
 
@@ -82,6 +84,10 @@ public class Archetype {
         for (SparseComponentStorage<? extends ComponentBase> store : componentStores.values()) {
             store.remove(lastIndex);
         }
+    }
+
+    public int getEntityIdFromIndex(int index) {
+        return entityIds.get(index);
     }
 
     @SuppressWarnings("unchecked")

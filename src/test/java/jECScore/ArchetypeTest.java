@@ -11,15 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ArchetypeTest {
 
-    private static final ArchetypeManager archetypeManager = new ArchetypeManager();
-    private static final EntityManager entityManager = new EntityManager(archetypeManager);
 
     @Test
     void getNewInstance() {
         var expectedA = new TestComponentA();
         var expectedB = new TestComponentB();
-        var entityId = entityManager.createEntity(expectedA, expectedB);
-        var archetype = entityManager.getEntityArchetype(entityId);
+        var entityId = EntityManager.createEntity(expectedA, expectedB);
+        var archetype = EntityManager.getEntityArchetype(entityId);
         var actualA = archetype.getComponent(entityId, TestComponentA.class);
         var actualB = archetype.getComponent(entityId, TestComponentB.class);
 
@@ -47,14 +45,14 @@ class ArchetypeTest {
         var componentBofAB = new TestComponentB();
         var componentAofA = new TestComponentA();
 
-        var idEntityWithAB = entityManager.createEntity(componentAofAB, componentBofAB);
-        var idEntityWithA = entityManager.createEntity(componentAofA);
+        var idEntityWithAB = EntityManager.createEntity(componentAofAB, componentBofAB);
+        var idEntityWithA = EntityManager.createEntity(componentAofA);
 
         assertEquals(1, ArchetypeManager.allArchetypesWithType(List.of(TestComponentA.class, TestComponentB.class)).size());
         assertEquals(2, ArchetypeManager.allArchetypesWithType(List.of(TestComponentA.class)).size());
 
-        var archetypeAB = archetypeManager.getOrCreateArchetype(Set.of(TestComponentA.class, TestComponentB.class));
-        var archetypeA = archetypeManager.getOrCreateArchetype(Set.of(TestComponentA.class));
+        var archetypeAB = ArchetypeManager.getOrCreateArchetype(Set.of(TestComponentA.class, TestComponentB.class));
+        var archetypeA = ArchetypeManager.getOrCreateArchetype(Set.of(TestComponentA.class));
         assertEquals(archetypeA.getComponent(idEntityWithA, TestComponentA.class), componentAofA);
         assertEquals(archetypeAB.getComponent(idEntityWithAB, TestComponentA.class), componentAofAB);
         assertEquals(archetypeAB.getComponent(idEntityWithAB, TestComponentB.class), componentBofAB);
