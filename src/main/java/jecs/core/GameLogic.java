@@ -1,13 +1,8 @@
-package jECScore;
+package jecs.core;
 
-import jECScore.utils.GlobalMutable;
-
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.List;
 import java.util.Vector;
 
-import static jECScore.utils.GlobalConstants.MAX_ENTITY_NUMBER;
+import static jecs.core.utils.GlobalConstants.MAX_ENTITY_NUMBER;
 
 public abstract class GameLogic {
 

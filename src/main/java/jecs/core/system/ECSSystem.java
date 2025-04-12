@@ -1,4 +1,4 @@
-package jECScore.system;
+package jecs.core.system;
 
 import java.lang.reflect.Constructor;
 import java.util.HashMap;

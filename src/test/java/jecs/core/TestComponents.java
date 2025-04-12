@@ -1,4 +1,4 @@
-package jECScore;
+package jecs.core;
 
 public class TestComponents {
     public static class TestComponentA extends ComponentBase {

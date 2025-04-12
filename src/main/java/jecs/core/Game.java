@@ -1,4 +1,4 @@
-package jECScore;
+package jecs.core;
 
 public class Game {
     private final GameLoader gameloader;

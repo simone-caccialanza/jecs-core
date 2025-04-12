@@ -1,4 +1,4 @@
-package jECScore;
+package jecs.core;
 
 public abstract class ComponentBase {
 

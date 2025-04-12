@@ -1,12 +1,12 @@
-package jECScore;
+package jecs.core;
 
-import jECScore.TestComponents.TestComponentA;
+import jecs.core.TestComponents.TestComponentA;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Set;
 
-import static jECScore.TestComponents.TestComponentB;
+import static jecs.core.TestComponents.TestComponentB;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ArchetypeTest {

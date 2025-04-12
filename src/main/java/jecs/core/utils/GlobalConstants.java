@@ -1,4 +1,4 @@
-package jECScore.utils;
+package jecs.core.utils;
 
 
 import java.io.IOException;

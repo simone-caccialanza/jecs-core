@@ -1,4 +1,4 @@
-package jECScore.utils;
+package jecs.core.utils;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

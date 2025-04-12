@@ -1,8 +1,8 @@
-package jECScore.utils;
+package jecs.core.utils;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static jECScore.utils.GlobalConstants.MAX_ENTITY_NUMBER;
+import static jecs.core.utils.GlobalConstants.MAX_ENTITY_NUMBER;
 
 
 public final class GlobalMutable {

@@ -1,6 +1,6 @@
-package jECScore.clocks;
+package jecs.core.clocks;
 
-import static jECScore.utils.GlobalConstants.FPS;
+import static jecs.core.utils.GlobalConstants.FPS;
 
 /**
  * Basic clock to decouple real time and virtual time using ticks

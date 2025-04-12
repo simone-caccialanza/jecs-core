@@ -1,4 +1,4 @@
-package jECScore;
+package jecs.core;
 
 import java.util.*;
 import java.util.stream.Collectors;

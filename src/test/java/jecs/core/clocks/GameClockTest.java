@@ -1,4 +1,4 @@
-package jECScore.clocks;
+package jecs.core.clocks;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 
-group = 'org.jECS'
+group = 'org.jecs'
 version = '0.0.2-SNAPSHOT'
 
 repositories {
@@ -21,7 +21,7 @@ test {
 
 publishing{
     publications {
-        jECScore(MavenPublication) {
+        jecscore(MavenPublication) {
             from components.java
         }
     }
