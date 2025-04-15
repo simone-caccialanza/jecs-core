@@ -1,5 +1,7 @@
 package jecs.core;
 
+import jecs.core.annotation.JecsComponent;
+
 public class TestComponents {
     public static class TestComponentA extends ComponentBase {
         public String name;
@@ -12,6 +14,15 @@ public class TestComponents {
         public TestComponentA withName(String name) {
             this.name = name;
             return this;
+        }
+
+        @Override
+        public int compareTo(ComponentBase o) {
+            return TestComponentA.class.getName().compareTo(o.castToChild(o).getClass().getName());
+        }
+
+        public static int tableIndex() {
+            return 0;
         }
     }
 
@@ -27,6 +38,15 @@ public class TestComponents {
             this.name = name;
             return this;
         }
+
+        @Override
+        public int compareTo(ComponentBase o) {
+            return TestComponentB.class.getName().compareTo(o.castToChild(o).getClass().getName());
+        }
+
+        public static int tableIndex() {
+            return 1;
+        }
     }
 
     public static class TestComponentC extends ComponentBase {
@@ -41,6 +61,15 @@ public class TestComponents {
             this.name = name;
             return this;
         }
+
+        @Override
+        public int compareTo(ComponentBase o) {
+            return TestComponentC.class.getName().compareTo(o.castToChild(o).getClass().getName());
+        }
+
+        public static int tableIndex() {
+            return 2;
+        }
     }
 
     public static class TestComponentD extends ComponentBase {
@@ -54,6 +83,15 @@ public class TestComponents {
         public TestComponentD withName(String name) {
             this.name = name;
             return this;
+        }
+
+        @Override
+        public int compareTo(ComponentBase o) {
+            return TestComponentD.class.getName().compareTo(o.castToChild(o).getClass().getName());
+        }
+
+        public static int tableIndex() {
+            return 3;
         }
     }
 }

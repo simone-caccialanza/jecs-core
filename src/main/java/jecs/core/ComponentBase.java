@@ -1,6 +1,10 @@
 package jecs.core;
 
-public abstract class ComponentBase {
+public abstract class ComponentBase implements Comparable<ComponentBase> {
+
+    public static int tableIndex() {
+        throw new UnsupportedOperationException("This method should be overridden in subclasses.");
+    }
 
     protected void reset() {
         assert true;

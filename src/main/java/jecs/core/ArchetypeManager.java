@@ -1,15 +1,24 @@
 package jecs.core;
 
+import jecs.core.utils.GlobalConstants;
+
+import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 import java.util.stream.Collectors;
+
 
 public class ArchetypeManager {
     // Key: Set of component types (normalized), Value: Archetype instance
     private static final Map<Set<Class<? extends ComponentBase>>, Archetype> archetypes = new HashMap<>();
-    protected static Map<Class<? extends ComponentBase>, Set<Archetype>> archetypeTable = new HashMap<>();
+    protected static Set<Archetype>[] archetypeTable = new HashSet[GlobalConstants.NUM_OF_COMPONENTS];
 
-    public static Archetype getOrCreateArchetype(Set<Class<? extends ComponentBase>> componentTypes) {
-        Set<Class<? extends ComponentBase>> key = normalize(componentTypes);
+    static {
+        for (int i = 0; i < archetypeTable.length; i++) {
+            archetypeTable[i] = new HashSet<>();
+        }
+    }
+
+    public static Archetype getOrCreateArchetype(Set<Class<? extends ComponentBase>> key) {
 
         // Reuse existing archetype if it exists
         Archetype existing = archetypes.get(key);
@@ -18,12 +27,11 @@ public class ArchetypeManager {
         // Otherwise, create a new one
         Archetype newArchetype = new Archetype(key);
         archetypes.put(key, newArchetype);
-        updateArchetypeTable(componentTypes);
+        updateArchetypeTable(newArchetype);
         return newArchetype;
     }
 
-    public static Archetype getArchetype(Set<Class<? extends ComponentBase>> componentTypes) {
-        Set<Class<? extends ComponentBase>> key = normalize(componentTypes);
+    public static Archetype getArchetype(Set<Class<? extends ComponentBase>> key) {
         return archetypes.get(key);
     }
 
@@ -39,13 +47,19 @@ public class ArchetypeManager {
      * @param components the rows to pick up from the archetype table
      * @return the intersection of the archetype table rows specified in components parameter
      */
-    public static Set<Archetype> allArchetypesWithType(List<Class<? extends ComponentBase>> components) {
+    public static Set<Archetype> allArchetypesWithType(Class<? extends ComponentBase>... components) {
 
-        if (Objects.isNull(components) || components.isEmpty()) return Collections.emptySet();
+        if (Objects.isNull(components) || components.length == 0) return Collections.emptySet();
 
         // pick the row of each component from the archetype table
-        var rows = components.stream()
-                .map(component -> archetypeTable.get(component))
+        var rows = Arrays.stream(components)
+                .map(component -> {
+                    try {
+                        return archetypeTable[getTableIndexOf(component)];
+                    } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+                        throw new RuntimeException(e);
+                    }
+                })
                 .filter(Objects::nonNull)
                 .toList();
 
@@ -53,35 +67,43 @@ public class ArchetypeManager {
         if (rows.isEmpty()) return Collections.emptySet();
         if (rows.size() == 1) return rows.getFirst();
 
-        // do set intersections
+        // do intersections
         return rows.stream().reduce((row1, row2) -> {
-            Set<Archetype> copyRow1 = new HashSet<>(row1);
-            copyRow1.retainAll(row2);
-            return copyRow1;
-        }).orElse(new HashSet<>()).stream().filter(Objects::nonNull).collect(Collectors.toSet()); // TODO explain this line
+                    HashSet<Archetype> copyRow1 = new HashSet<>(row1);
+                    copyRow1.retainAll(row2);
+                    return copyRow1;
+                }).orElse(new HashSet<>())
+                .stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
     }
+
 
     /**
      * Takes the archetype and adds all its combination to the archetype set
      *
-     * @param archetypeType the new type to add to the archetype table
+     * @param archetype the new archetype to add to the archetype table
      */
-    private static void updateArchetypeTable(Set<Class<? extends ComponentBase>> archetypeType) {
-        var allCombinations = allCombinationsOf(archetypeType.stream().toList()); // big-O is n^2
-        allCombinations.forEach(combination -> { // big-O is n^2
-            var archetypeRetrieved = getArchetype(new HashSet<>(combination));
-            if (archetypeRetrieved != null) {
-                combination.forEach(componentType -> {
+    private static void updateArchetypeTable(Archetype archetype) {
+        archetype.getComponentTypes().forEach(componentClass -> {
 
-                    archetypeTable.computeIfAbsent(componentType, key ->
-                            new HashSet<>(List.of(archetypeRetrieved)));
-
-                    if (archetypeTable.containsKey(componentType)) {
-                        archetypeTable.get(componentType).add(archetypeRetrieved);
-                    }
-                });
+            int index = 0;
+            try {
+                index = getTableIndexOf(componentClass);
+            } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+                throw new RuntimeException(e);
             }
+
+            if (archetypeTable[index] == null) {
+                archetypeTable[index] = new HashSet<>();
+            }
+
+            archetypeTable[index].add(archetype);
         });
+    }
+
+    private static int getTableIndexOf(Class<? extends ComponentBase> componentType) throws IllegalAccessException, InvocationTargetException, NoSuchMethodException {
+        return (int) componentType.getDeclaredMethod("tableIndex").invoke(null);
     }
 
     /**
@@ -110,3 +132,5 @@ public class ArchetypeManager {
         if (!currentCombination.isEmpty()) allCombinations.add(new ArrayList<>(currentCombination));
     }
 }
+
+
