@@ -3,7 +3,10 @@ package jecs.core;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@SuppressWarnings("unused")
 public class EntityManager {
+
+    protected EntityManager(){}
     private static int nextEntityId = 0;
 
     private static final Map<Integer, Archetype> entityToArchetype = new HashMap<>();
@@ -60,7 +63,8 @@ public class EntityManager {
         return archetype != null && archetype.getComponentTypes().contains(componentClass);
     }
 
-    public static Set<Integer> getEntitiesWith(Class<? extends ComponentBase>... requiredComponents) {
+    @SafeVarargs
+    public static Set<Integer> getEntitiesWith(final Class<? extends ComponentBase>... requiredComponents) {
         return entityToArchetype.entrySet().stream()
                 .filter(entry -> {
                     Set<Class<? extends ComponentBase>> types = entry.getValue().getComponentTypes();

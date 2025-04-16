@@ -13,12 +13,11 @@ import java.util.stream.Collectors;
 
 public class PathUtils {
 
-    private static List<String> FILTERED_CLASS_PATH_ENTRIES = Arrays.stream(System.getProperty("java.class.path")
-                    .split(System.getProperty("path.separator")))
-            .filter(p -> p.contains("town-simulator"))
-            .toList();
-
     private static final String PROJECT_PACKAGE = "src/main/java";
+    private static final List<String> FILTERED_CLASS_PATH_ENTRIES = Arrays.stream(System.getProperty("java.class.path")
+                    .split(File.pathSeparator))
+            .filter(p -> p.contains("build") && p.contains("classes") && p.contains("java") && p.contains("main"))
+            .toList();
 
     private PathUtils() {
     }
@@ -35,16 +34,15 @@ public class PathUtils {
             return Set.of();
         }
 
-        try {
-            return Files.walk(packageRoot)
+        try (var fileWalk = Files.walk(packageRoot)) {
+            return fileWalk
                     .filter(Files::isDirectory)
                     .map(packageRoot::relativize)
                     .map(Path::toString)
                     .filter(path -> !path.isEmpty())
                     .map(path -> path.replace(File.separator, "."))
                     .collect(Collectors.toSet());
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (IOException _) {
             return Set.of();
         }
     }
@@ -53,26 +51,26 @@ public class PathUtils {
      * This is a magic function from stackoverflow that takes all files with .class extension in a package and returns a
      * list of those classes
      */
+    @SuppressWarnings("java:S3776")
     static List<Class<?>> getClassesInPackage(String packageName) {
         String path = packageName.replace(".", File.separator);
         List<Class<?>> classes = new ArrayList<>();
+        final String classExtension = ".class";
 
         String name;
         for (String classpathEntry : FILTERED_CLASS_PATH_ENTRIES) {
             if (classpathEntry.endsWith(".jar")) {
                 File jar = new File(classpathEntry);
-                try {
-                    JarInputStream is = new JarInputStream(new FileInputStream(jar));
+                try (JarInputStream is = new JarInputStream(new FileInputStream(jar))) {
                     JarEntry entry;
                     while ((entry = is.getNextJarEntry()) != null) {
                         name = entry.getName();
-                        if (name.endsWith(".class")) {
-                            if (name.contains(path) && name.endsWith(".class")) {
-                                String classPath = name.substring(0, entry.getName().length() - 6);
-                                classPath = classPath.replaceAll("[\\|/]", ".");
-                                classes.add(Class.forName(classPath));
-                            }
+                        if (name.contains(path) && name.endsWith(classExtension)) {
+                            String classPath = name.substring(0, entry.getName().length() - 6);
+                            classPath = classPath.replaceAll("[|/]", ".");
+                            classes.add(Class.forName(classPath));
                         }
+
                     }
                 } catch (Exception ex) {
                     // Silence is gold
@@ -80,9 +78,9 @@ public class PathUtils {
             } else {
                 try {
                     File base = new File(classpathEntry + File.separatorChar + path);
-                    for (File file : base.listFiles()) {
+                    for (File file : Objects.requireNonNull(base.listFiles())) {
                         name = file.getName();
-                        if (name.endsWith(".class")) {
+                        if (name.endsWith(classExtension)) {
                             name = name.substring(0, name.length() - 6);
                             classes.add(Class.forName(packageName + "." + name));
                         }
@@ -102,7 +100,7 @@ public class PathUtils {
      * @param packagesName list of all packages to scan
      * @return list of all classes in all packages
      */
-    static Collection<Class<?>> getClassesInPackages(Collection<String> packagesName) {
+    public static Collection<Class<?>> getClassesInPackages(Collection<String> packagesName) {
         return packagesName.stream().map(PathUtils::getClassesInPackage).flatMap(List::stream).toList();
     }
 }

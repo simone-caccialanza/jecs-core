@@ -5,31 +5,35 @@ import static jecs.core.utils.GlobalConstants.FPS;
 /**
  * Basic clock to decouple real time and virtual time using ticks
  */
+@SuppressWarnings({"java:S1104","unused"})
 public class GameClock {
-
-    static {
-        lastTime = System.nanoTime();
-    }
 
     /**
      * Time between two virtual ticks
      */
-    public static final double timePerTick = 1.0 / FPS;
-
+    public static final double TIME_PER_TICK = 1.0 / FPS;
     /**
      * Virtual ticks counter
      */
-    public static long ticks = 0;
-
+    @SuppressWarnings("java:S1444")
+    public static long ticks;
     /**
      * Support variable to track real time since last virtual tick
      */
+    @SuppressWarnings("java:S1444")
     public static double delta;
-
     /**
      * The instant in real time of the last virtual tick
      */
     private static long lastTime;
+
+    static {
+        lastTime = System.nanoTime();
+        ticks = 0;
+    }
+
+    protected GameClock() {
+    }
 
     /**
      * Makes a tick and updates delta and lastTime support variables
@@ -48,14 +52,14 @@ public class GameClock {
      * @return true if it's time to tick
      */
     public static boolean shouldTick() {
-        return delta >= timePerTick;
+        return delta >= TIME_PER_TICK;
     }
 
     /**
      * Makes a tick
      */
     public static void tick() {
-        delta -= timePerTick;
+        delta -= TIME_PER_TICK;
     }
 
 }

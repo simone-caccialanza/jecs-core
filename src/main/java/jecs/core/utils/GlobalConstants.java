@@ -1,10 +1,20 @@
 package jecs.core.utils;
 
 
+import jecs.core.ComponentBase;
+import jecs.core.annotation.JecsComponent;
+
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Properties;
+import java.util.stream.Collectors;
 
+import static java.lang.System.exit;
+
+@SuppressWarnings({"unused", "java:S2386"})
 public final class GlobalConstants {
 
     public static final int FPS;
@@ -13,11 +23,12 @@ public final class GlobalConstants {
     public static final short MAP_WIDTH;
     public static final short MAP_LENGTH;
     public static final int NUM_OF_COMPONENTS;
+    public static final Map<Class<? extends ComponentBase>, Integer> COMPONENT_TYPE_TO_INDEX_MAP = loadComponents();
     private static final String FILENAME = "jecs-constants.properties";
 
     static {
 
-        NUM_OF_COMPONENTS = PathUtils.getClassesInPackage("org.townsimulator.components").size();
+        NUM_OF_COMPONENTS = getComponentsClasses().size();
 
         Properties properties = loadConfigProperties();
         FPS = Integer.parseInt(properties.getProperty("fps", "1"));
@@ -28,6 +39,28 @@ public final class GlobalConstants {
     }
 
     private GlobalConstants() {
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<Class<? extends ComponentBase>, Integer> loadComponents() {
+        return getComponentsClasses().stream()
+                .collect(Collectors.toMap(
+                        clazz -> (Class<? extends ComponentBase>) clazz,
+                        clazz -> {
+                            try {
+                                return (Integer) clazz.getMethod("tableIndex").invoke(null);
+                            } catch (Exception e) {
+                                exit(-1);
+                            }
+                            return -1; // This line will never be reached, but is needed to satisfy the compiler
+                        }
+                ));
+    }
+
+    private static Collection<Class<?>> getComponentsClasses() {
+        return PathUtils.getClassesInPackages(PathUtils.getAllDirectoriesInProject()).stream()
+                .filter(clazz -> Arrays.stream(clazz.getAnnotations()).anyMatch(annotation -> annotation.annotationType().equals(JecsComponent.class)))
+                .toList();
     }
 
     private static Properties loadConfigProperties() {

@@ -1,5 +1,6 @@
 package jecs.core;
 
+@SuppressWarnings("unused")
 public class Game {
     private final GameLoader gameloader;
     private final GameLoop gameloop;

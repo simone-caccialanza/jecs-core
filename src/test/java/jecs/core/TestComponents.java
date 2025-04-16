@@ -2,7 +2,9 @@ package jecs.core;
 
 import jecs.core.annotation.JecsComponent;
 
+@SuppressWarnings({"unchecked","unused"})
 public class TestComponents {
+    @JecsComponent
     public static class TestComponentA extends ComponentBase {
         public String name;
 
@@ -26,6 +28,7 @@ public class TestComponents {
         }
     }
 
+    @JecsComponent
     public static class TestComponentB extends ComponentBase {
         public String name;
 
@@ -49,6 +52,7 @@ public class TestComponents {
         }
     }
 
+    @JecsComponent
     public static class TestComponentC extends ComponentBase {
         public String name;
 
@@ -72,6 +76,7 @@ public class TestComponents {
         }
     }
 
+    @JecsComponent
     public static class TestComponentD extends ComponentBase {
         public String name;
 

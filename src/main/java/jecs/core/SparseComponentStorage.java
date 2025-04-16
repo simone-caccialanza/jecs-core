@@ -3,6 +3,7 @@ package jecs.core;
 import java.util.ArrayList;
 import java.util.List;
 
+@SuppressWarnings("unused")
 public class SparseComponentStorage<T extends ComponentBase> {
     private final List<T> components = new ArrayList<>();
 

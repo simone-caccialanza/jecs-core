@@ -1,5 +1,6 @@
 package jecs.core;
 
+@SuppressWarnings("unused")
 public abstract class ComponentBase implements Comparable<ComponentBase> {
 
     public static int tableIndex() {

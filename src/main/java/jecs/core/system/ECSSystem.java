@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+@SuppressWarnings("unused")
 public abstract class ECSSystem<T extends ECSSystem<T>> implements SystemEngine {
     private static final Map<Class<? extends ECSSystem<?>>, ECSSystem<?>> INSTANCES = new ConcurrentHashMap<>();
 
@@ -17,7 +18,7 @@ public abstract class ECSSystem<T extends ECSSystem<T>> implements SystemEngine 
         INSTANCES.put(clazz, this);
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "java:S3011"})
     protected static <T extends ECSSystem<T>> T getInstanceOf(Class<T> clazz) {
         if (INSTANCES.containsKey(clazz)) return (T) INSTANCES.get(clazz);
 
@@ -25,11 +26,10 @@ public abstract class ECSSystem<T extends ECSSystem<T>> implements SystemEngine 
             Constructor<T> constructor = clazz.getDeclaredConstructor();
             constructor.setAccessible(true);
             T newInstance = constructor.newInstance();
-//                constructor.setAccessible(false);
             registerSystem(newInstance);
             return newInstance;
-        } catch (Exception e) {
-            throw new RuntimeException("Cannot create instance", e);
+        } catch (Exception _) {
+            return null;
         }
     }
 

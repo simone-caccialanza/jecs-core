@@ -4,6 +4,7 @@ import java.util.*;
 
 import static jecs.core.utils.GlobalConstants.MAX_ENTITY_NUMBER;
 
+@SuppressWarnings("unused")
 public class Archetype implements Comparable<Archetype> {
     private final TreeSet<Class<? extends ComponentBase>> componentTypes;
     private final Map<Class<? extends ComponentBase>, SparseComponentStorage<? extends ComponentBase>> componentStores = new HashMap<>();
@@ -123,5 +124,18 @@ public class Archetype implements Comparable<Archetype> {
             return -1; // other has more components
         }
         return 0;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Archetype archetype = (Archetype) obj;
+        return Objects.equals(componentTypes, archetype.componentTypes);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(componentTypes);
     }
 }
