@@ -19,7 +19,7 @@ public class Archetype implements Comparable<Archetype> {
     }
 
     public boolean isEmpty() {
-        return Arrays.stream(entityIds).allMatch(Objects::isNull);
+        return Arrays.stream(entityIds).allMatch(id -> id == -1);
     }
 
     public Set<Class<? extends ComponentBase>> getComponentTypes() {
