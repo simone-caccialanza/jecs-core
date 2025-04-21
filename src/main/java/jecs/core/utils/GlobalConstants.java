@@ -14,6 +14,10 @@ import java.util.stream.Collectors;
 
 import static java.lang.System.exit;
 
+/**
+ * GlobalConstants is a utility class that holds global constants for the Jecs framework.
+ * It includes parameters from the configuration file.
+ */
 @SuppressWarnings({"unused", "java:S2386"})
 public final class GlobalConstants {
 

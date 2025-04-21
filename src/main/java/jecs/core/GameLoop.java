@@ -3,7 +3,8 @@ package jecs.core;
 import java.util.function.Consumer;
 
 /**
- * I don't know how to make it without a loop :D
+ * This class is the base for all game loops.
+ * It is used to run the game logic.
  */
 public abstract class GameLoop {
 
@@ -16,7 +17,7 @@ public abstract class GameLoop {
     }
 
     /**
-     * It runs :O
+     * This method is used to start the game loop.
      */
     void start() {
         assert runnableLoopLogic != null;

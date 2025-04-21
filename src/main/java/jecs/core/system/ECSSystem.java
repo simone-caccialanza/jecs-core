@@ -1,15 +1,18 @@
 package jecs.core.system;
 
 import java.lang.reflect.Constructor;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * ECSSystem is a base class for all ECS systems.
+ * It provides a singleton instance of each system.
+ *
+ * @param <T> The type of the system
+ */
 @SuppressWarnings("unused")
 public abstract class ECSSystem<T extends ECSSystem<T>> implements SystemEngine {
     private static final Map<Class<? extends ECSSystem<?>>, ECSSystem<?>> INSTANCES = new ConcurrentHashMap<>();
-
-    private static final Map<Class<? extends SystemEngine>, SystemEngine> SYSTEMS = new HashMap<>();
 
     protected ECSSystem(Class<T> clazz) {
         if (INSTANCES.containsKey(getClass())) {
@@ -20,20 +23,14 @@ public abstract class ECSSystem<T extends ECSSystem<T>> implements SystemEngine 
 
     @SuppressWarnings({"unchecked", "java:S3011"})
     protected static <T extends ECSSystem<T>> T getInstanceOf(Class<T> clazz) {
-        if (INSTANCES.containsKey(clazz)) return (T) INSTANCES.get(clazz);
-
-        try {
-            Constructor<T> constructor = clazz.getDeclaredConstructor();
-            constructor.setAccessible(true);
-            T newInstance = constructor.newInstance();
-            registerSystem(newInstance);
-            return newInstance;
-        } catch (Exception _) {
-            return null;
-        }
-    }
-
-    private static <T extends ECSSystem<T>> void registerSystem(T system) {
-        if (SYSTEMS.putIfAbsent(system.getClass(), system) != null) throw new IllegalArgumentException();
+        return (T) INSTANCES.computeIfAbsent(clazz, key -> {
+            try {
+                Constructor<T> constructor = clazz.getDeclaredConstructor();
+                constructor.setAccessible(true);
+                return constructor.newInstance();
+            } catch (Exception _) {
+                return null;
+            }
+        });
     }
 }

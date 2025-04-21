@@ -11,6 +11,9 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarInputStream;
 import java.util.stream.Collectors;
 
+/**
+ * Utility class to work with paths and directories in the project.
+ */
 public class PathUtils {
 
     private static final String PROJECT_PACKAGE = "src/main/java";
@@ -22,10 +25,21 @@ public class PathUtils {
     private PathUtils() {
     }
 
+    /**
+     * Provides all directories in the standard java project path src/main/java.
+     *
+     * @return a set of all directories in the project package.
+     */
     public static Set<String> getAllDirectoriesInProject() {
         return getAllDirectoriesInPackage(PROJECT_PACKAGE);
     }
 
+    /**
+     * Provides all directories in the given package path.
+     *
+     * @param packagePath the path to the package.
+     * @return a set of all directories in the given package path.
+     */
     public static Set<String> getAllDirectoriesInPackage(String packagePath) {
         Path cwd = Paths.get(System.getProperty("user.dir"));
         Path packageRoot = cwd.resolve(packagePath);
@@ -95,10 +109,10 @@ public class PathUtils {
     }
 
     /**
-     * Inefficient way to call the magic method above
+     * Returns a collection of all classes in the given packages.
      *
-     * @param packagesName list of all packages to scan
-     * @return list of all classes in all packages
+     * @param packagesName collection of all packages to scan
+     * @return collection of all classes in all given packages
      */
     public static Collection<Class<?>> getClassesInPackages(Collection<String> packagesName) {
         return packagesName.stream().map(PathUtils::getClassesInPackage).flatMap(List::stream).toList();
