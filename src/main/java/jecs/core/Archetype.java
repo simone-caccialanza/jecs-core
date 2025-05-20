@@ -112,6 +112,7 @@ public class Archetype implements Comparable<Archetype> {
         var store = getTypedStore(type);
         if (store == null) return null;
         var component = store.get(index);
+        if (component == null) return null;
         return component.castToChild(component);
     }
 
@@ -196,6 +197,10 @@ public class Archetype implements Comparable<Archetype> {
      */
     @SuppressWarnings("unchecked")
     private <T extends ComponentBase> SparseComponentStorage<T> getTypedStore(Class<? extends ComponentBase> type) {
+        var store = componentStores.get(type);
+        if (store == null) {
+            componentStores.put(type, new SparseComponentStorage<>());
+        }
         return (SparseComponentStorage<T>) componentStores.get(type);
     }
 

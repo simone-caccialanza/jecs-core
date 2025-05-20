@@ -23,14 +23,14 @@ public abstract class ECSSystem<T extends ECSSystem<T>> implements SystemEngine 
 
     @SuppressWarnings({"unchecked", "java:S3011"})
     protected static <T extends ECSSystem<T>> T getInstanceOf(Class<T> clazz) {
-        return (T) INSTANCES.computeIfAbsent(clazz, key -> {
-            try {
-                Constructor<T> constructor = clazz.getDeclaredConstructor();
-                constructor.setAccessible(true);
-                return constructor.newInstance();
-            } catch (Exception _) {
-                return null;
-            }
-        });
+        if (INSTANCES.containsKey(clazz)) return (T) INSTANCES.get(clazz);
+
+        try {
+            Constructor<T> constructor = clazz.getDeclaredConstructor();
+            constructor.setAccessible(true);
+            return constructor.newInstance();
+        } catch (Exception _) {
+            return null;
+        }
     }
 }
