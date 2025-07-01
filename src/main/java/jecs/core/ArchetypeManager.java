@@ -76,7 +76,7 @@ public class ArchetypeManager {
                 .map(component -> {
                     try {
                         return archetypeTable[getTableIndexOf(component)];
-                    } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException _) {
+                    } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
                         return null;
                     }
                 })
@@ -110,7 +110,7 @@ public class ArchetypeManager {
             int index;
             try {
                 index = getTableIndexOf(componentClass);
-            } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException _) {
+            } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
                 return;
             }
 

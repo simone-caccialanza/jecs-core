@@ -2,9 +2,13 @@ plugins {
     id 'java'
     id 'maven-publish'
 }
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
 
 group = 'org.jecs'
-version = '0.0.3-SNAPSHOT'
+version = '0.0.4-SNAPSHOT'
 
 repositories {
     mavenCentral()

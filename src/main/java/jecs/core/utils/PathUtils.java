@@ -56,7 +56,7 @@ public class PathUtils {
                     .filter(path -> !path.isEmpty())
                     .map(path -> path.replace(File.separator, "."))
                     .collect(Collectors.toSet());
-        } catch (IOException _) {
+        } catch (IOException e) {
             return Set.of();
         }
     }

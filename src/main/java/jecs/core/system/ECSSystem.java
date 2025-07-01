@@ -29,7 +29,7 @@ public abstract class ECSSystem<T extends ECSSystem<T>> implements SystemEngine 
             Constructor<T> constructor = clazz.getDeclaredConstructor();
             constructor.setAccessible(true);
             return constructor.newInstance();
-        } catch (Exception _) {
+        } catch (Exception e) {
             return null;
         }
     }
