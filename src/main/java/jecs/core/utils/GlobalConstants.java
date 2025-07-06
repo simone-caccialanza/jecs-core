@@ -27,12 +27,12 @@ public final class GlobalConstants {
     public static final short MAP_WIDTH;
     public static final short MAP_LENGTH;
     public static final int NUM_OF_COMPONENTS;
-    public static final Map<Class<? extends ComponentBase>, Integer> COMPONENT_TYPE_TO_INDEX_MAP = loadComponents();
+    public static final Map<Class<? extends ComponentBase>, Integer> COMPONENT_TYPE_TO_INDEX_MAP;
     private static final String FILENAME = "jecs-constants.properties";
+    public static final String PROJECT_PACKAGE;
 
     static {
 
-        NUM_OF_COMPONENTS = getComponentsClasses().size();
 
         Properties properties = loadConfigProperties();
         FPS = Integer.parseInt(properties.getProperty("fps", "1"));
@@ -40,6 +40,10 @@ public final class GlobalConstants {
         MAX_ENTITY_NUMBER = (short) Integer.parseInt(properties.getProperty("max_entity_number", "100"));
         MAP_WIDTH = (short) Integer.parseInt(properties.getProperty("map_width", "10"));
         MAP_LENGTH = (short) Integer.parseInt(properties.getProperty("map_length", "10"));
+        PROJECT_PACKAGE = properties.getProperty("project_source_package", "jecs.core");
+
+        NUM_OF_COMPONENTS = getComponentsClasses().size();
+        COMPONENT_TYPE_TO_INDEX_MAP = loadComponents();
     }
 
     private GlobalConstants() {
@@ -67,7 +71,7 @@ public final class GlobalConstants {
                 .toList();
     }
 
-    private static Properties loadConfigProperties() {
+    public static Properties loadConfigProperties() {
         Properties properties = new Properties();
         try (InputStream file = GlobalConstants.class.getClassLoader().getResourceAsStream(FILENAME)) {
             properties.load(file);

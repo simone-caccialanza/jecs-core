@@ -8,8 +8,8 @@ import java.util.function.Consumer;
  */
 public abstract class GameLoop {
 
-    private final Consumer<GameLogic> runnableLoopLogic;
-    private final GameLogic gameLogic;
+    protected final Consumer<GameLogic> runnableLoopLogic;
+    protected final GameLogic gameLogic;
 
     protected GameLoop(Consumer<GameLogic> runnableLoopLogic, GameLogic gameLogic) {
         this.runnableLoopLogic = runnableLoopLogic;

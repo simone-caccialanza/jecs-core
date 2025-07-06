@@ -3,6 +3,7 @@ package jecs.core.utils;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -11,15 +12,16 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarInputStream;
 import java.util.stream.Collectors;
 
+import static jecs.core.utils.GlobalConstants.PROJECT_PACKAGE;
+
 /**
  * Utility class to work with paths and directories in the project.
  */
 public class PathUtils {
 
-    private static final String PROJECT_PACKAGE = "src/main/java";
     private static final List<String> FILTERED_CLASS_PATH_ENTRIES = Arrays.stream(System.getProperty("java.class.path")
                     .split(File.pathSeparator))
-            .filter(p -> p.contains("build") && p.contains("classes") && p.contains("java") && p.contains("main"))
+            .filter(p -> p.contains("build"))
             .toList();
 
     private PathUtils() {
@@ -32,6 +34,35 @@ public class PathUtils {
      */
     public static Set<String> getAllDirectoriesInProject() {
         return getAllDirectoriesInPackage(PROJECT_PACKAGE);
+    }
+    public static Set<String> getAllDirectoriesInJecsCore() {
+        return getAllDirectoriesInLibrary("jecs-core");
+    }
+
+    public static Set<String> getAllDirectoriesInLibrary(String packagePath) {
+        Path cwd = null;
+        try {
+            cwd = Paths.get(jecs.core.Game.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        } catch (URISyntaxException e) {
+            throw new RuntimeException(e);
+        }
+        Path packageRoot = cwd.resolve(packagePath);
+
+        if (!Files.exists(packageRoot) || !Files.isDirectory(packageRoot)) {
+            return Set.of();
+        }
+
+        try (var fileWalk = Files.walk(packageRoot)) {
+            return fileWalk
+                    .filter(Files::isDirectory)
+                    .map(packageRoot::relativize)
+                    .map(Path::toString)
+                    .filter(path -> !path.isEmpty())
+                    .map(path -> path.replace(File.separator, "."))
+                    .collect(Collectors.toSet());
+        } catch (IOException e) {
+            return Set.of();
+        }
     }
 
     /**
@@ -54,7 +85,7 @@ public class PathUtils {
                     .map(packageRoot::relativize)
                     .map(Path::toString)
                     .filter(path -> !path.isEmpty())
-                    .map(path -> path.replace(File.separator, "."))
+                    .map(path -> path.replace(File.separator, "/"))
                     .collect(Collectors.toSet());
         } catch (IOException e) {
             return Set.of();
@@ -115,6 +146,6 @@ public class PathUtils {
      * @return collection of all classes in all given packages
      */
     public static Collection<Class<?>> getClassesInPackages(Collection<String> packagesName) {
-        return packagesName.stream().map(PathUtils::getClassesInPackage).flatMap(List::stream).toList();
+        return packagesName.stream().map(PathUtils::getClassesInPackage).flatMap(Collection::stream).collect(Collectors.toSet()).stream().toList();
     }
 }

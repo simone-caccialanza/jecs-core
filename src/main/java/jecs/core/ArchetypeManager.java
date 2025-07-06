@@ -85,7 +85,7 @@ public class ArchetypeManager {
 
         // early returns
         if (rows.isEmpty()) return Collections.emptySet();
-        if (rows.size() == 1) return rows.getFirst();
+        if (rows.size() == 1) return rows.get(0);
 
         // do intersections
         return rows.stream().reduce((row1, row2) -> {

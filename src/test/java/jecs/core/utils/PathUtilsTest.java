@@ -28,4 +28,9 @@ class PathUtilsTest {
     void getAllDirectoriesInProject() {
         assertEquals(Set.of("jecs.core.clocks", "jecs", "jecs.core.utils", "jecs.core", "jecs.core.system", "jecs.core.annotation"), PathUtils.getAllDirectoriesInProject());
     }
+
+    @Test
+    void getAllDirectoriesInJecsCore() {
+        assertEquals(Set.of("jecs.core.clocks", "jecs", "jecs.core.utils", "jecs.core", "jecs.core.system", "jecs.core.annotation"), PathUtils.getAllDirectoriesInJecsCore());
+    }
 }
