@@ -21,7 +21,7 @@ import static java.lang.System.exit;
 @SuppressWarnings({"unused", "java:S2386"})
 public final class GlobalConstants {
 
-    public static final int FPS;
+    public static final int TICK_PER_SECOND;
     public static final short MAX_COMPONENTS_OF_EACH_TYPE;
     public static final short MAX_ENTITY_NUMBER;
     public static final short MAP_WIDTH;
@@ -35,7 +35,7 @@ public final class GlobalConstants {
 
 
         Properties properties = loadConfigProperties();
-        FPS = Integer.parseInt(properties.getProperty("fps", "1"));
+        TICK_PER_SECOND = Integer.parseInt(properties.getProperty("tick_per_second", "1"));
         MAX_COMPONENTS_OF_EACH_TYPE = (short) Integer.parseInt(properties.getProperty("max_components_of_each_type", "100"));
         MAX_ENTITY_NUMBER = (short) Integer.parseInt(properties.getProperty("max_entity_number", "100"));
         MAP_WIDTH = (short) Integer.parseInt(properties.getProperty("map_width", "10"));

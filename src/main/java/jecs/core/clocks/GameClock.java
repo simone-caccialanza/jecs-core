@@ -1,6 +1,6 @@
 package jecs.core.clocks;
 
-import static jecs.core.utils.GlobalConstants.FPS;
+import static jecs.core.utils.GlobalConstants.TICK_PER_SECOND;
 
 /**
  * Basic clock to decouple real time and virtual time using ticks
@@ -11,7 +11,7 @@ public class GameClock {
     /**
      * Time between two virtual ticks
      */
-    public static final double TIME_PER_TICK = 1.0 / FPS;
+    public static final double TIME_PER_TICK = 1.0 / TICK_PER_SECOND;
     /**
      * Virtual ticks counter
      */
