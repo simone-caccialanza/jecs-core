@@ -17,7 +17,7 @@ public final class GameClock {
         this(1_000_000_000L / config.tickPerSecond());
     }
 
-    GameClock(long nanosPerTick) {
+    public GameClock(long nanosPerTick) {
         if (nanosPerTick <= 0) {
             throw new IllegalArgumentException("nanosPerTick must be positive");
         }
@@ -53,7 +53,7 @@ public final class GameClock {
         advanceFrame(System.nanoTime());
     }
 
-    void advanceFrame(long currentNanos) {
+    public void advanceFrame(long currentNanos) {
         long elapsed = currentNanos - lastNanos;
         if (elapsed > 0) {
             accumulatedNanos += elapsed;
