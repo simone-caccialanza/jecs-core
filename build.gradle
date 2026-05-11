@@ -9,7 +9,7 @@ java {
 }
 
 group = 'org.jecs'
-version = '0.0.4-SNAPSHOT'
+version = '0.1.0-SNAPSHOT'
 
 repositories {
     mavenCentral()
