@@ -1,65 +1,46 @@
 package jecs.core.clocks;
 
-import static jecs.core.utils.GlobalConstants.TICK_PER_SECOND;
+import jecs.core.config.JecsConfig;
 
 /**
- * Basic clock to decouple real time and virtual time using ticks
+ * Decouples real time from fixed virtual ticks.
  */
-@SuppressWarnings({"java:S1104","unused"})
-public class GameClock {
+public final class GameClock {
 
-    /**
-     * Time between two virtual ticks
-     */
-    public static final double TIME_PER_TICK = 1.0 / TICK_PER_SECOND;
-    /**
-     * Virtual ticks counter
-     */
-    @SuppressWarnings("java:S1444")
-    public static long ticks;
-    /**
-     * Support variable to track real time since last virtual tick
-     */
-    @SuppressWarnings("java:S1444")
-    public static double delta;
-    /**
-     * The instant in real time of the last virtual tick
-     */
-    private static long lastTime;
+    private final double timePerTick;
+    private long ticks;
+    private double delta;
+    private long lastTime;
 
-    static {
-        lastTime = System.nanoTime();
-        ticks = 0;
+    public GameClock(JecsConfig config) {
+        this.timePerTick = 1.0 / config.tickPerSecond();
+        this.lastTime = System.nanoTime();
     }
 
-    protected GameClock() {
+    public double timePerTick() {
+        return timePerTick;
     }
 
-    /**
-     * Makes a tick and updates delta and lastTime support variables
-     */
-    public static void update() {
+    public long ticks() {
+        return ticks;
+    }
+
+    public double delta() {
+        return delta;
+    }
+
+    public void update() {
         long now = System.nanoTime();
-        delta += (now - lastTime) / 1_000_000_000.0; //Convert nanoseconds to seconds
+        delta += (now - lastTime) / 1_000_000_000.0;
         lastTime = now;
         ticks++;
-        System.out.println("TICKS: " + ticks);
     }
 
-    /**
-     * Check if the clock should make a virtual tick
-     *
-     * @return true if it's time to tick
-     */
-    public static boolean shouldTick() {
-        return delta >= TIME_PER_TICK;
+    public boolean shouldTick() {
+        return delta >= timePerTick;
     }
 
-    /**
-     * Makes a tick
-     */
-    public static void tick() {
-        delta -= TIME_PER_TICK;
+    public void tick() {
+        delta -= timePerTick;
     }
-
 }
