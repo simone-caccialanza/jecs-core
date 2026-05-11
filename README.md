@@ -8,10 +8,11 @@ Java 17 archetype-based ECS library (`org.jecs:jecs-core`).
 World world = World.builder()
         .registerComponentsFrom(MyComponents.class)
         .addSystem(new MovementSystem())
+        .addRenderSystem(new RenderSystem())
         .build();
 
-Entity entity = world.createEntity(new Position(), new Velocity());
-world.updateSystems(1.0 / world.config().tickPerSecond());
+Game game = new Game(new MyLoader(), new FixedTimestepGameLoop(world));
+game.start();
 ```
 
 ## Component registration
@@ -20,6 +21,17 @@ Annotate component types with `@JecsComponent` and register them when building a
 
 - `registerComponents(MyComponent.class, ...)`
 - `registerComponentsFrom(AnchorClass.class)` to scan the anchor package on the classpath
+
+## Tick loop
+
+`FixedTimestepGameLoop` drives simulation with a nanosecond accumulator:
+
+- `max_ticks_per_frame` caps catch-up simulation steps per frame
+- `pacing_fps` parks the outer loop to avoid busy spinning
+- simulation systems receive a fixed `deltaSeconds`
+- render systems receive interpolation `alpha` between ticks
+
+`GameLogicLoop` remains available for simple non-ECS loops.
 
 ## Configuration
 
