@@ -1,239 +1,124 @@
 package jecs.core;
 
-import java.util.*;
-
-import static jecs.core.utils.GlobalConstants.MAX_ENTITY_NUMBER;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * Archetype is a collection of components that can be used to group entities
- * with the same set of components.
- * It is used to optimize the storage and retrieval of components
- * for entities that share the same component types.
+ * Archetype storage for entities that share the same component signature.
  */
-@SuppressWarnings("unused")
-public class Archetype implements Comparable<Archetype> {
-    /**
-     * The type of this archetype is defined by the set of component types it contains.
-     * They are stored in a TreeSet because order of the component types is important to avoid duplicates.
-     */
-    private final TreeSet<Class<? extends ComponentBase>> componentTypes;
-    /**
-     * The component stores are used to store the components of the entities in this archetype.
-     * Each component type has its own SparseComponentStorage.
-     */
-    private final Map<Class<? extends ComponentBase>, SparseComponentStorage<? extends ComponentBase>> componentStores = new HashMap<>();
-    /**
-     * The entityIds is used map the entities to their index in the component stores.
-     */
-    private final Integer[] entityIds = new Integer[MAX_ENTITY_NUMBER];
+public final class Archetype {
 
-    // TODO chamge argument with varargs
-    public Archetype(Set<Class<? extends ComponentBase>> componentTypes) {
-        this.componentTypes = new TreeSet<>(Comparator.comparing(Class::getName));
-        this.componentTypes.addAll(componentTypes);
-        for (Class<? extends ComponentBase> type : componentTypes) {
-            componentStores.put(type, new SparseComponentStorage<>());
+    private final ComponentSignature signature;
+    private final Map<Class<? extends ComponentBase>, SparseSetStorage<? extends ComponentBase>> componentStores = new HashMap<>();
+    private final List<Integer> denseEntityIds = new ArrayList<>();
+    private final Map<Integer, Integer> entityToDenseIndex = new HashMap<>();
+
+    Archetype(ComponentSignature signature) {
+        this.signature = signature;
+        for (Class<? extends ComponentBase> componentType : signature.componentTypes()) {
+            componentStores.put(componentType, new SparseSetStorage<>());
         }
-        Arrays.fill(entityIds, -1);
     }
 
-    /**
-     * Check if this archetype is empty. It means that it has no entities and saved entityIds are all -1.
-     *
-     * @return true if this archetype is empty, false otherwise
-     */
-    public boolean isEmpty() {
-        return Arrays.stream(entityIds).allMatch(id -> id == -1);
+    public ComponentSignature signature() {
+        return signature;
     }
 
-    /**
-     * Get the component types of this archetype.
-     *
-     * @return the component types of this archetype
-     */
-    public Set<Class<? extends ComponentBase>> getComponentTypes() {
-        return componentTypes;
+    boolean isEmpty() {
+        return denseEntityIds.isEmpty();
     }
 
-    /**
-     * Add a new entity, without its archetype yet, to this archetype.
-     *
-     * @param entityId   the entity id
-     * @param components the components of the entity
-     */
+    int entityCount() {
+        return denseEntityIds.size();
+    }
+
     void addEntity(int entityId, ComponentBase... components) {
-        int index = insert(entityIds, entityId);
+        int index = denseEntityIds.size();
+        denseEntityIds.add(entityId);
+        entityToDenseIndex.put(entityId, index);
 
-        for (ComponentBase c : components) {
-            SparseComponentStorage<? extends ComponentBase> storage = getTypedStore(c.getClass());
-            storage.set(index, c.castToChild(c));
+        for (ComponentBase component : components) {
+            setComponent(entityId, component);
         }
     }
 
-    /**
-     * Insert a new entity id into the entityIds array.
-     *
-     * @param entityIds the entityIds array
-     * @param entityId  the entity id to insert
-     * @return the index of the inserted entity id, or -1 if there is no space left
-     */
-    private int insert(Integer[] entityIds, int entityId) {
-        for (int i = 0; i < entityIds.length; i++) {
-            if (entityIds[i] == -1) {
-                entityIds[i] = entityId;
-                return i;
-            }
-        }
-        return -1; // No space left
-    }
-
-    /**
-     * Set a component for an entity in this archetype.
-     *
-     * @param entityId  the entity id
-     * @param component the component to set
-     * @param <T>       the type of the component
-     */
-    public <T extends ComponentBase> void setComponent(int entityId, T component) {
-        int index = getIndexFromEntityId(entityId);
+    <T extends ComponentBase> void setComponent(int entityId, T component) {
+        int index = requireDenseIndex(entityId);
         getTypedStore(component.getClass()).set(index, component);
     }
 
-    /**
-     * Get a component of a specific type for an entity in this archetype.
-     *
-     * @param entityId the entity id
-     * @param type     the type of the component
-     * @param <T>      the type of the component
-     * @return the component of the specified type, or null if not found
-     */
-    public <T extends ComponentBase> T getComponent(int entityId, Class<T> type) {
-        int index = getIndexFromEntityId(entityId);
-        var store = getTypedStore(type);
-        if (store == null) return null;
-        var component = store.get(index);
-        if (component == null) return null;
-        return component.castToChild(component);
+    <T extends ComponentBase> T getComponent(int entityId, Class<T> componentType) {
+        if (!signature.contains(componentType)) {
+            return null;
+        }
+        int index = entityToDenseIndex.getOrDefault(entityId, -1);
+        if (index < 0) {
+            return null;
+        }
+        return componentType.cast(getTypedStore(componentType).get(index));
     }
 
-    /**
-     * Get all components of a specific type in this archetype.
-     *
-     * @param type the type of the component
-     * @param <T>  the type of the component
-     * @return a list of components of the specified type
-     */
-    @SuppressWarnings("unchecked")
-    public <T extends ComponentBase> List<T> getComponentsOfType(Class<T> type) {
-        return (List<T>) getTypedStore(type).getAll();
+    <T extends ComponentBase> List<T> getComponentsOfType(Class<T> componentType) {
+        if (!signature.contains(componentType)) {
+            return List.of();
+        }
+        List<T> components = new ArrayList<>();
+        SparseSetStorage<T> store = getTypedStore(componentType);
+        for (int index = 0; index < denseEntityIds.size(); index++) {
+            T component = store.get(index);
+            if (component != null) {
+                components.add(component);
+            }
+        }
+        return List.copyOf(components);
     }
 
-    /**
-     * Transfer an entity from this archetype to another archetype.
-     *
-     * @param entityId the entity id
-     * @param target   the target archetype
-     */
-    public void transferTo(int entityId, Archetype target) {
-        int index = getIndexFromEntityId(entityId);
-
-        // Collect current components
-        ComponentBase[] components = componentTypes.stream()
-                .map(type -> type.cast(getTypedStore(type).get(index)))
+    void transferTo(int entityId, Archetype target) {
+        int index = requireDenseIndex(entityId);
+        ComponentBase[] components = signature.componentTypes().stream()
+                .map(type -> getTypedStore(type).get(index))
                 .toArray(ComponentBase[]::new);
 
-        // Remove from current
         removeEntity(entityId);
-
-        // Add to new archetype
         target.addEntity(entityId, components);
     }
 
-    /**
-     * Remove an entity from this archetype.
-     *
-     * @param entityId the entity id
-     */
-    public void removeEntity(int entityId) {
-        int index = getIndexFromEntityId(entityId);
-        entityIds[index] = -1;
+    void removeEntity(int entityId) {
+        Integer indexObject = entityToDenseIndex.remove(entityId);
+        if (indexObject == null) {
+            return;
+        }
 
-        for (SparseComponentStorage<? extends ComponentBase> store : componentStores.values()) {
-            store.remove(index);
+        int index = indexObject;
+        int lastIndex = denseEntityIds.size() - 1;
+        if (index != lastIndex) {
+            int movedEntityId = denseEntityIds.get(lastIndex);
+            denseEntityIds.set(index, movedEntityId);
+            entityToDenseIndex.put(movedEntityId, index);
+        }
+        denseEntityIds.remove(lastIndex);
+
+        for (SparseSetStorage<? extends ComponentBase> store : componentStores.values()) {
+            store.removeSwapWithLast(index, lastIndex);
         }
     }
 
-    /**
-     * Get the entity id from its index in this archetype.
-     *
-     * @param index the index of the entity
-     * @return the entity id
-     */
-    public int getEntityIdFromIndex(int index) {
-        return entityIds[index];
+    public Iterable<Integer> entityIds() {
+        return List.copyOf(denseEntityIds);
     }
 
-    /**
-     * Get the index of an entity id in this archetype.
-     *
-     * @param entityId the entity id
-     * @return the index of the entity id, or -1 if not found
-     */
-    private int getIndexFromEntityId(int entityId) {
-        for (int i = 0; i < entityIds.length; i++) {
-            if (entityIds[i].equals(entityId)) {
-                return i;
-            }
-        }
-        return -1; // Not found
-    }
-
-    /**
-     * Get the SparseComponentStorage for a specific component type.
-     *
-     * @param type the type of the component
-     * @param <T>  the type of the component
-     * @return the SparseComponentStorage for the specified type
-     */
     @SuppressWarnings("unchecked")
-    private <T extends ComponentBase> SparseComponentStorage<T> getTypedStore(Class<? extends ComponentBase> type) {
-        var store = componentStores.get(type);
-        if (store == null) {
-            componentStores.put(type, new SparseComponentStorage<>());
-        }
-        return (SparseComponentStorage<T>) componentStores.get(type);
+    private <T extends ComponentBase> SparseSetStorage<T> getTypedStore(Class<? extends ComponentBase> componentType) {
+        return (SparseSetStorage<T>) componentStores.get(componentType);
     }
 
-    @Override
-    public int compareTo(Archetype o) {
-        var thisIterator = this.componentTypes.iterator();
-        var otherIterator = o.componentTypes.iterator();
-
-        // this is based on the order of the components, they are stored in a TreeSet
-        while (thisIterator.hasNext() && otherIterator.hasNext()) {
-            int comparison = thisIterator.next().getName().compareTo(otherIterator.next().getName());
-            if (comparison != 0) {
-                return comparison;
-            }
+    private int requireDenseIndex(int entityId) {
+        Integer index = entityToDenseIndex.get(entityId);
+        if (index == null) {
+            throw new IllegalArgumentException("Entity " + entityId + " is not part of archetype " + signature);
         }
-        if (thisIterator.hasNext()) {
-            return 1; // this has more components
-        } else if (otherIterator.hasNext()) {
-            return -1; // other has more components
-        }
-        return 0;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
-        Archetype archetype = (Archetype) obj;
-        return Objects.equals(componentTypes, archetype.componentTypes);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(componentTypes);
+        return index;
     }
 }
