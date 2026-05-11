@@ -26,10 +26,10 @@ public final class FixedTimestepLoop {
 
     public void run() {
         while (running.getAsBoolean()) {
-            clock.update();
-            while (clock.shouldTick()) {
+            clock.advanceFrame();
+            while (clock.hasPendingTick()) {
                 world.updateSystems(clock.timePerTick());
-                clock.tick();
+                clock.consumeTick();
             }
         }
     }
