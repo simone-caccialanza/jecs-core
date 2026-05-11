@@ -1,5 +1,6 @@
 package jecs.core.clocks;
 
+import jecs.core.config.JecsConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -11,13 +12,13 @@ class GameClockTest {
     @Test
     @DisplayName("GameClock increments ticks by one when update")
     void update() {
-        var startTicks = GameClock.ticks;
-        var startDelta = GameClock.delta;
-        GameClock.update();
+        GameClock clock = new GameClock(JecsConfig.load());
+        long startTicks = clock.ticks();
+        double startDelta = clock.delta();
+        clock.update();
 
-        assertTrue(startTicks < GameClock.ticks);
-        assertEquals(startTicks, GameClock.ticks - 1);
-
-        assertTrue(startDelta < GameClock.delta);
+        assertTrue(startTicks < clock.ticks());
+        assertEquals(startTicks, clock.ticks() - 1);
+        assertTrue(startDelta < clock.delta());
     }
 }
