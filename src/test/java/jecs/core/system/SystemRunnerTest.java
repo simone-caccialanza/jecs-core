@@ -36,4 +36,24 @@ class SystemRunnerTest {
 
         assertEquals(12, order.get());
     }
+
+    @Test
+    void runsRenderSystemsWithInterpolationAlpha() {
+        AtomicInteger renderRuns = new AtomicInteger();
+        SystemRunner runner = new SystemRunner()
+                .addSystem(new ECSSystem() {
+                    @Override
+                    public void run(World world, double deltaSeconds) {
+                        renderRuns.incrementAndGet();
+                    }
+                }, 0, SystemPhase.RENDER);
+
+        World world = World.builder()
+                .registerComponents(jecs.core.TestComponents.TestComponentA.class)
+                .build();
+
+        runner.runRender(world, 0.75);
+
+        assertEquals(1, renderRuns.get());
+    }
 }

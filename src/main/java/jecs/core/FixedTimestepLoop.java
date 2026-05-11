@@ -47,6 +47,7 @@ public final class FixedTimestepLoop {
             long frameStartNanos = System.nanoTime();
             clock.advanceFrame();
             runSimulationTicks();
+            world.renderSystems(clock.alpha());
             if (pacingEnabled) {
                 pacer.pace(frameStartNanos, config);
             }
@@ -56,6 +57,7 @@ public final class FixedTimestepLoop {
     public void runFrame() {
         clock.advanceFrame();
         runSimulationTicks();
+        world.renderSystems(clock.alpha());
     }
 
     public int runSimulationTicks() {

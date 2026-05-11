@@ -84,7 +84,11 @@ public final class World {
     }
 
     public void updateSystems(double deltaSeconds) {
-        systemRunner.run(this, deltaSeconds);
+        systemRunner.runSimulation(this, deltaSeconds);
+    }
+
+    public void renderSystems(double alpha) {
+        systemRunner.runRender(this, alpha);
     }
 
     public static final class Builder {
@@ -121,6 +125,11 @@ public final class World {
 
         public Builder addSystem(jecs.core.system.ECSSystem system) {
             systemRunner.addSystem(system);
+            return this;
+        }
+
+        public Builder addRenderSystem(jecs.core.system.ECSSystem system) {
+            systemRunner.addSystem(system, 0, jecs.core.system.SystemPhase.RENDER);
             return this;
         }
 
